@@ -168,6 +168,19 @@ def test_skills_education_experiences_crud(admin):
 
 
 # ---------- Messages ----------
+def test_pricing_crud_and_auth(admin, client):
+    payload = {"name": "Vitrine", "price": "À partir de 800 TND", "features": ["a", "a", "b"], "featured": True}
+    plan = admin.post("/api/pricing", json=payload).json()
+    assert plan["features"] == ["a", "b"] and plan["featured"] is True and plan["icon"] == "globe"
+    assert admin.put(f"/api/pricing/{plan['id']}", json={"price": "Sur devis"}).json()["price"] == "Sur devis"
+    assert admin.put(f"/api/pricing/{plan['id']}", json={"featured": False}).json()["featured"] is False
+    assert admin.post("/api/pricing", json={**payload, "icon": "nope"}).status_code == 422
+    admin.cookies.clear()
+    assert len(client.get("/api/pricing").json()) == 1  # lecture publique
+    assert client.post("/api/pricing", json=payload).status_code == 401
+    assert client.delete(f"/api/pricing/{plan['id']}").status_code == 401
+
+
 def test_contact_message_flow(client):
     message_routes.send_limiter._hits.clear()
     payload = {"name": "Ali", "email": "ali@example.com", "subject": "Hello", "message": "Bonjour !"}

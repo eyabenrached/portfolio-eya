@@ -12,6 +12,7 @@ import {
   Mail,
   Menu,
   Settings,
+  Tag,
   Wrench,
   X,
 } from "lucide-react";
@@ -27,6 +28,7 @@ const nav = [
   { href: "/admin/skills", label: "Compétences", icon: Wrench },
   { href: "/admin/education", label: "Formation", icon: GraduationCap },
   { href: "/admin/experiences", label: "Expérience", icon: Briefcase },
+  { href: "/admin/pricing", label: "Tarifs", icon: Tag },
   { href: "/admin/messages", label: "Messages", icon: Mail },
   { href: "/admin/settings", label: "Paramètres", icon: Settings },
 ];

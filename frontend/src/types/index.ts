@@ -58,6 +58,19 @@ export interface ExperienceItem {
   display_order: number;
 }
 
+export type PricingIcon = "globe" | "dashboard" | "code";
+
+export interface PricingPlan {
+  id: number;
+  name: string;
+  target: string;
+  price: string;
+  icon: PricingIcon;
+  featured: boolean;
+  features: string[];
+  display_order: number;
+}
+
 export interface ContactMessage {
   id: number;
   name: string;

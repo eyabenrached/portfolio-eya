@@ -6,6 +6,7 @@ import Skills from "@/components/sections/Skills";
 import Education from "@/components/sections/Education";
 import Experience from "@/components/sections/Experience";
 import Projects from "@/components/sections/Projects";
+import Pricing from "@/components/sections/Pricing";
 import Contact from "@/components/sections/Contact";
 
 import Footer from "@/components/layout/Footer";
@@ -17,7 +18,7 @@ import { getPortfolioData } from "@/services/public";
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const { projects, skills, education, experiences } = await getPortfolioData();
+  const { projects, skills, education, experiences, pricing } = await getPortfolioData();
   const site = getSiteConfig();
 
   return (
@@ -31,6 +32,7 @@ export default async function Home() {
         <Education education={education} />
         <Experience experiences={experiences} />
         <Projects projects={projects} />
+        <Pricing plans={pricing} />
         <Contact site={site} />
       </main>
 

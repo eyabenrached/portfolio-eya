@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
@@ -29,7 +30,7 @@ class SkillOut(_Out):
 
 # ---- Formation ----
 class _TagsMixin(BaseModel):
-    @field_validator("skills", "technologies", check_fields=False)
+    @field_validator("skills", "technologies", "features", check_fields=False)
     @classmethod
     def _tags(cls, v):
         return None if v is None else clean_str_list(v)
@@ -82,6 +83,37 @@ class ExperienceOut(_Out):
     company: str
     description: str
     technologies: list[str]
+
+
+# ---- Tarifs ----
+PricingIcon = Literal["globe", "dashboard", "code"]
+
+
+class PricingPlanCreate(_TagsMixin):
+    name: str = Field(min_length=1, max_length=100)
+    target: str = Field(default="", max_length=200)
+    price: str = Field(min_length=1, max_length=100)
+    icon: PricingIcon = "globe"
+    featured: bool = False
+    features: list[str] = Field(default_factory=list)
+
+
+class PricingPlanUpdate(_TagsMixin):
+    name: str | None = Field(default=None, min_length=1, max_length=100)
+    target: str | None = Field(default=None, max_length=200)
+    price: str | None = Field(default=None, min_length=1, max_length=100)
+    icon: PricingIcon | None = None
+    featured: bool | None = None
+    features: list[str] | None = None
+
+
+class PricingPlanOut(_Out):
+    name: str
+    target: str
+    price: str
+    icon: str
+    featured: bool
+    features: list[str]
 
 
 # ---- Messages de contact ----

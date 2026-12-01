@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.auth.security import hash_password
 from app.core.config import settings
 from app.database.session import SessionLocal
-from app.models import AdminUser, Education, Experience, Project, ProjectImage, Skill
+from app.models import AdminUser, Education, Experience, PricingPlan, Project, ProjectImage, Skill
 from app.services.project_service import slugify
 from app.services.upload_service import upload_path
 
@@ -70,6 +70,51 @@ EXPERIENCES = [
     },
 ]
 
+PRICING = [
+    {
+        "name": "Site vitrine",
+        "target": "Petite entreprise, gîte, restaurant, indépendant",
+        "price": "À partir de 800 TND",
+        "icon": "globe",
+        "featured": False,
+        "features": [
+            "3 à 5 pages",
+            "Design responsive (mobile, tablette, PC)",
+            "Formulaire de contact",
+            "SEO de base",
+            "Mise en ligne incluse",
+        ],
+    },
+    {
+        "name": "Site dynamique + admin",
+        "target": "Entreprise avec du contenu qui change",
+        "price": "Sur devis",
+        "icon": "dashboard",
+        "featured": True,
+        "features": [
+            "Dashboard d'administration sécurisé",
+            "Gestion des contenus (slides, articles, projets)",
+            "Base de données PostgreSQL",
+            "Multilingue possible (FR / EN / AR)",
+            "Hébergement et maintenance en option",
+        ],
+    },
+    {
+        "name": "Application sur mesure",
+        "target": "Facturation, gestion, suivi, outils métier",
+        "price": "Sur devis",
+        "icon": "code",
+        "featured": False,
+        "features": [
+            "Analyse de votre besoin",
+            "Backend FastAPI + authentification",
+            "Interface Next.js moderne",
+            "Déploiement et documentation",
+            "Évolutions et support",
+        ],
+    },
+]
+
 
 def _is_empty(db: Session, model) -> bool:
     return (db.scalar(select(func.count()).select_from(model)) or 0) == 0
@@ -110,6 +155,9 @@ def seed_content(db: Session) -> None:
     if _is_empty(db, Experience):
         for order, item in enumerate(EXPERIENCES, start=1):
             db.add(Experience(**item, display_order=order))
+    if _is_empty(db, PricingPlan):
+        for order, item in enumerate(PRICING, start=1):
+            db.add(PricingPlan(**item, display_order=order))
     db.commit()
 
 

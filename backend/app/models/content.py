@@ -46,3 +46,16 @@ class ContactMessage(Base, TimestampMixin):
     subject: Mapped[str] = mapped_column(String(200))
     message: Mapped[str] = mapped_column(Text)
     is_read: Mapped[bool] = mapped_column(Boolean, default=False, index=True)
+
+
+class PricingPlan(Base, TimestampMixin):
+    __tablename__ = "pricing_plans"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(100))
+    target: Mapped[str] = mapped_column(String(200), default="")
+    price: Mapped[str] = mapped_column(String(100))
+    icon: Mapped[str] = mapped_column(String(20), default="globe")
+    featured: Mapped[bool] = mapped_column(Boolean, default=False)
+    features: Mapped[list[str]] = mapped_column(JSON, default=list)
+    display_order: Mapped[int] = mapped_column(Integer, default=0, index=True)

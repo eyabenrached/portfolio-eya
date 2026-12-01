@@ -14,17 +14,19 @@ import { ErrorBanner, Field, TagInput, inputClass } from "./fields";
 export interface FieldDef {
   name: string;
   label: string;
-  type: "text" | "textarea" | "number" | "tags";
+  type: "text" | "textarea" | "number" | "tags" | "checkbox" | "select";
   placeholder?: string;
   required?: boolean;
   min?: number;
   max?: number;
   hint?: string;
+  /** Choix possibles (type « select ») */
+  options?: { value: string; label: string }[];
   /** Pleine largeur dans le formulaire */
   wide?: boolean;
 }
 
-type Values = Record<string, string | number | string[]>;
+type Values = Record<string, string | number | boolean | string[]>;
 
 interface Props<T extends { id: number }> {
   title: string;
@@ -164,11 +166,33 @@ export default function ResourceManager<T extends { id: number }>({
             {fields.map((field) => (
               <Field
                 key={field.name}
-                label={field.label + (field.required ? " *" : "")}
+                label={field.type === "checkbox" ? "" : field.label + (field.required ? " *" : "")}
                 hint={field.hint}
                 className={field.wide || field.type === "textarea" || field.type === "tags" ? "md:col-span-2" : ""}
               >
-                {field.type === "textarea" ? (
+                {field.type === "checkbox" ? (
+                  <span className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-950">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(values[field.name])}
+                      onChange={(e) => setValues({ ...values, [field.name]: e.target.checked })}
+                      className="h-5 w-5 accent-cyan-500"
+                    />
+                    <span className="font-semibold text-slate-700 dark:text-slate-300">{field.label}</span>
+                  </span>
+                ) : field.type === "select" ? (
+                  <select
+                    value={values[field.name] as string}
+                    onChange={(e) => setValues({ ...values, [field.name]: e.target.value })}
+                    className={inputClass}
+                  >
+                    {field.options?.map((o) => (
+                      <option key={o.value} value={o.value}>
+                        {o.label}
+                      </option>
+                    ))}
+                  </select>
+                ) : field.type === "textarea" ? (
                   <textarea
                     rows={4}
                     value={values[field.name] as string}

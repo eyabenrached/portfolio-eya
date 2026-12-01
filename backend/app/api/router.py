@@ -2,7 +2,7 @@ from fastapi import APIRouter
 
 from app.api.routes import auth, messages, projects, uploads
 from app.api.routes.crud_factory import build_crud_router
-from app.models import Education, Experience, Skill
+from app.models import Education, Experience, PricingPlan, Skill
 from app.schemas.content import (
     EducationCreate,
     EducationOut,
@@ -10,6 +10,9 @@ from app.schemas.content import (
     ExperienceCreate,
     ExperienceOut,
     ExperienceUpdate,
+    PricingPlanCreate,
+    PricingPlanOut,
+    PricingPlanUpdate,
     SkillCreate,
     SkillOut,
     SkillUpdate,
@@ -36,6 +39,12 @@ api_router.include_router(
     build_crud_router(
         prefix="/experiences", tag="Expérience", model=Experience,
         create_schema=ExperienceCreate, update_schema=ExperienceUpdate, out_schema=ExperienceOut,
+    )
+)
+api_router.include_router(
+    build_crud_router(
+        prefix="/pricing", tag="Tarifs", model=PricingPlan,
+        create_schema=PricingPlanCreate, update_schema=PricingPlanUpdate, out_schema=PricingPlanOut,
     )
 )
 api_router.include_router(messages.router)

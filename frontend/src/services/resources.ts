@@ -3,6 +3,7 @@ import type {
   ContactMessage,
   EducationItem,
   ExperienceItem,
+  PricingPlan,
   Skill,
 } from "@/types";
 
@@ -21,6 +22,8 @@ export function createResourceService<T extends { id: number }>(endpoint: string
 export const skillsService = createResourceService<Skill>("/skills");
 export const educationService = createResourceService<EducationItem>("/education");
 export const experiencesService = createResourceService<ExperienceItem>("/experiences");
+
+export const pricingService = createResourceService<PricingPlan>("/pricing");
 
 export const messagesService = {
   send: (data: { name: string; email: string; subject: string; message: string; website?: string }) =>
