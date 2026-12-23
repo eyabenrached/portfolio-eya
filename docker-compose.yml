@@ -35,9 +35,6 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-ChangeMe123!}
       SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
       UPLOAD_DIR: /app/backend/uploads
-      BREVO_API_KEY: ${BREVO_API_KEY:-}
-      MAIL_FROM: ${MAIL_FROM:-}
-      NOTIFY_EMAIL: ${NOTIFY_EMAIL:-}
     volumes:
       - uploads:/app/backend/uploads
     ports:

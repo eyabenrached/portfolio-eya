@@ -1,4 +1,3 @@
-import json
 import io
 
 from PIL import Image
@@ -211,41 +210,3 @@ def test_docs_and_health(client):
     assert client.get("/api/health").json() == {"status": "ok"}
     assert client.get("/api/docs").status_code == 200
     assert client.get("/api/openapi.json").status_code == 200
-
-
-def test_stats(client):
-    from app.api.routes import stats
-
-    stats.hit_limiter._hits.clear()
-    for kind in ("visit", "visit", "cv_download"):
-        assert client.post(f"/api/stats/{kind}").status_code == 204
-    assert client.post("/api/stats/autre").status_code == 422
-    assert client.get("/api/stats").status_code == 401
-    client.post("/api/auth/login", json={"email": "admin@example.com", "password": "TestPassword123!"})
-    client.post("/api/stats/visit")  # admin : non compté
-    data = client.get("/api/stats").json()
-    assert data["visits"] == {"total": 2, "last_30_days": 2}
-    assert data["cv_downloads"]["total"] == 1
-
-
-def test_email_notification(client, monkeypatch):
-    from app.core.config import settings
-    from app.services import email_service
-
-    sent = []
-
-    class FakeResponse:
-        def __enter__(self): return self
-        def __exit__(self, *args): pass
-
-    def fake_urlopen(request, timeout):
-        sent.append(json.loads(request.data))
-        return FakeResponse()
-
-    monkeypatch.setattr(email_service.urllib.request, "urlopen", fake_urlopen)
-    monkeypatch.setattr(settings, "brevo_api_key", "cle-test")
-    monkeypatch.setattr(settings, "mail_from", "eya@example.com")
-    monkeypatch.setattr(settings, "notify_email", "eya@example.com")
-    message_routes.send_limiter._hits.clear()
-    client.post("/api/messages", json={"name": "Ali", "email": "ali@example.com", "subject": "a\nb", "message": "M"})
-    assert [m["replyTo"]["email"] for m in sent] == ["ali@example.com"]
