@@ -210,3 +210,19 @@ def test_docs_and_health(client):
     assert client.get("/api/health").json() == {"status": "ok"}
     assert client.get("/api/docs").status_code == 200
     assert client.get("/api/openapi.json").status_code == 200
+
+
+def test_visitor_flow(client):
+    from app.api.routes import visitors
+
+    visitors.send_limiter._hits.clear()
+    payload = {"name": "Sara", "email": "sara@example.com", "profile": "recruteur"}
+    assert client.post("/api/visitors", json=payload).status_code == 201
+    assert client.post("/api/visitors", json={**payload, "name": "  "}).status_code == 422
+    assert client.post("/api/visitors", json={**payload, "profile": "x"}).status_code == 422
+    assert client.post("/api/visitors", json={**payload, "website": "http://spam"}).status_code == 201
+    assert client.get("/api/visitors").status_code == 401
+    client.post("/api/auth/login", json={"email": "admin@example.com", "password": "TestPassword123!"})
+    rows = client.get("/api/visitors").json()
+    assert len(rows) == 1 and rows[0]["name"] == "Sara"
+    assert client.delete(f"/api/visitors/{rows[0]['id']}").status_code == 204

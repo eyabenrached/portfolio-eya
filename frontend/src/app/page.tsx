@@ -9,6 +9,7 @@ import Projects from "@/components/sections/Projects";
 import Pricing from "@/components/sections/Pricing";
 import Contact from "@/components/sections/Contact";
 
+import VisitorForm from "@/components/sections/VisitorForm";
 import Footer from "@/components/layout/Footer";
 
 import { getSiteConfig } from "@/lib/config";
@@ -33,6 +34,7 @@ export default async function Home() {
         <Experience experiences={experiences} />
         <Projects projects={projects} />
         <Pricing plans={pricing} />
+        <VisitorForm />
         <Contact site={site} />
       </main>
 

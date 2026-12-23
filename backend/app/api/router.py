@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.api.routes import auth, messages, projects, uploads
+from app.api.routes import auth, messages, projects, uploads, visitors
 from app.api.routes.crud_factory import build_crud_router
 from app.models import Education, Experience, PricingPlan, Skill
 from app.schemas.content import (
@@ -49,6 +49,7 @@ api_router.include_router(
 )
 api_router.include_router(messages.router)
 api_router.include_router(uploads.router)
+api_router.include_router(visitors.router)
 
 
 @api_router.get("/health", tags=["Santé"])
