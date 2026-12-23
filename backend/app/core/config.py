@@ -28,12 +28,9 @@ class Settings(BaseSettings):
     admin_password: str = "ChangeMe123!"
     seed_demo_data: bool = True
 
-    # Notifications email (désactivées tant que smtp_host et notify_email sont vides)
-    smtp_host: str = ""
-    smtp_port: int = 587
-    smtp_user: str = ""
-    smtp_password: str = ""
-    smtp_from: str = ""
+    # Notifications email via l'API HTTPS de Brevo (désactivées si l'une des valeurs est vide)
+    brevo_api_key: str = ""
+    mail_from: str = ""  # expéditeur vérifié dans Brevo
     notify_email: str = ""
 
     @model_validator(mode="after")

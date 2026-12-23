@@ -1,35 +1,32 @@
+import json
 import logging
-import smtplib
-import ssl
-from email.message import EmailMessage
+import urllib.request
 
 from app.core.config import settings
 
 logger = logging.getLogger(__name__)
+BREVO_URL = "https://api.brevo.com/v3/smtp/email"
 
 
 def send_notification(subject: str, body: str, reply_to: str) -> None:
     """Prévient l'administratrice. Un échec est journalisé sans bloquer le visiteur."""
-    if not settings.smtp_host or not settings.notify_email:
+    if not (settings.brevo_api_key and settings.mail_from and settings.notify_email):
         return
+    payload = {
+        "sender": {"email": settings.mail_from, "name": "Portfolio"},
+        "to": [{"email": settings.notify_email}],
+        "replyTo": {"email": reply_to},
+        "subject": " ".join(subject.split()),
+        "textContent": body,
+    }
+    request = urllib.request.Request(
+        BREVO_URL,
+        data=json.dumps(payload).encode(),
+        headers={"api-key": settings.brevo_api_key, "content-type": "application/json"},
+    )
     try:
-        msg = EmailMessage()
-        msg["Subject"] = " ".join(subject.split())  # pas de saut de ligne dans un en-tête
-        msg["From"] = settings.smtp_from or settings.smtp_user or settings.notify_email
-        msg["To"] = settings.notify_email
-        msg["Reply-To"] = reply_to
-        msg.set_content(body)
-
-        context = ssl.create_default_context()
-        if settings.smtp_port == 465:
-            server = smtplib.SMTP_SSL(settings.smtp_host, 465, timeout=10, context=context)
-        else:
-            server = smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=10)
-        with server:
-            if settings.smtp_port != 465:
-                server.starttls(context=context)
-            if settings.smtp_user:
-                server.login(settings.smtp_user, settings.smtp_password)
-            server.send_message(msg)
-    except Exception:
-        logger.exception("Envoi de la notification email impossible")
+        with urllib.request.urlopen(request, timeout=10):
+            pass
+    except Exception as error:
+        detail = error.read().decode(errors="replace") if hasattr(error, "read") else error
+        logger.error("Envoi de la notification email impossible : %s", detail)

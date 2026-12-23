@@ -63,18 +63,6 @@ class PricingPlan(Base, TimestampMixin):
     display_order: Mapped[int] = mapped_column(Integer, default=0, index=True)
 
 
-class Visitor(Base, TimestampMixin):
-    __tablename__ = "visitors"
-
-    id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str] = mapped_column(String(120))
-    email: Mapped[str] = mapped_column(String(255))
-    phone: Mapped[str] = mapped_column(String(30), default="")
-    company: Mapped[str] = mapped_column(String(200), default="")
-    profile: Mapped[str] = mapped_column(String(20))
-    note: Mapped[str] = mapped_column(Text, default="")
-
-
 class DailyStat(Base):
     """Compteur anonyme par jour : aucune adresse IP ni donnée personnelle."""
 

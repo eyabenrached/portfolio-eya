@@ -5,7 +5,6 @@ import type {
   ExperienceItem,
   PricingPlan,
   Skill,
-  Visitor,
 } from "@/types";
 
 /** Client REST générique pour les ressources ordonnées (compétences, formation, expérience). */
@@ -34,11 +33,4 @@ export const messagesService = {
   setRead: (id: number, is_read: boolean) =>
     api<ContactMessage>(`/messages/${id}`, { method: "PATCH", json: { is_read } }),
   remove: (id: number) => api(`/messages/${id}`, { method: "DELETE" }),
-};
-
-export const visitorsService = {
-  send: (data: Omit<Visitor, "id" | "created_at"> & { website?: string }) =>
-    api("/visitors", { method: "POST", json: data }),
-  list: () => api<Visitor[]>("/visitors"),
-  remove: (id: number) => api(`/visitors/${id}`, { method: "DELETE" }),
 };

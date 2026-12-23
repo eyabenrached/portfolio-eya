@@ -92,23 +92,3 @@ export interface SiteConfig {
   githubUrl: string;
   linkedinUrl: string;
 }
-
-export type VisitorProfile = "recruteur" | "client" | "etudiant" | "autre";
-
-export const visitorProfiles: Record<VisitorProfile, string> = {
-  recruteur: "Recruteur",
-  client: "Client",
-  etudiant: "Étudiant",
-  autre: "Autre",
-};
-
-export interface Visitor {
-  id: number;
-  name: string;
-  email: string;
-  phone: string;
-  company: string;
-  profile: VisitorProfile;
-  note: string;
-  created_at: string;
-}

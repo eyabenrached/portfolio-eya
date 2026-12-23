@@ -1,5 +1,5 @@
 from app.models.admin_user import AdminUser
-from app.models.content import ContactMessage, DailyStat, Education, Experience, PricingPlan, Skill, Visitor
+from app.models.content import ContactMessage, DailyStat, Education, Experience, PricingPlan, Skill
 from app.models.project import Project, ProjectImage
 
 __all__ = [
@@ -12,5 +12,4 @@ __all__ = [
     "Project",
     "ProjectImage",
     "Skill",
-    "Visitor",
 ]

@@ -11,7 +11,6 @@ const links = [
   { name: "Compétences", href: "#skills" },
   { name: "Projets", href: "#projects" },
   { name: "Tarifs", href: "#pricing" },
-  { name: "Visiteur", href: "#visitor" },
   { name: "Contact", href: "#contact" },
 ];
 
@@ -43,7 +42,7 @@ export default function Navbar() {
         </Link>
 
         {/* NAVIGATION DESKTOP */}
-        <nav className="hidden lg:flex items-center gap-8">
+        <nav className="hidden md:flex items-center gap-8">
           {links.map((link) => (
             <a
               key={link.href}
@@ -62,7 +61,7 @@ export default function Navbar() {
         </nav>
 
         {/* MOBILE */}
-        <div className="lg:hidden flex items-center gap-3">
+        <div className="md:hidden flex items-center gap-3">
 
           <ThemeToggle />
 
@@ -82,7 +81,7 @@ export default function Navbar() {
       {open && (
         <div
           className="
-            lg:hidden
+            md:hidden
             bg-white dark:bg-slate-900
             border-t border-slate-200 dark:border-slate-800
           "

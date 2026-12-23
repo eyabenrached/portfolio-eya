@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { Briefcase, Download, Eye, FolderKanban, GraduationCap, Mail, Tag, Users, Wrench } from "lucide-react";
+import { Briefcase, Download, Eye, FolderKanban, GraduationCap, Mail, Tag, Wrench } from "lucide-react";
 
 import Card from "@/components/ui/Card";
 import SectionTitle from "@/components/ui/SectionTitle";
 import { serverApi } from "@/lib/server-api";
-import type { EducationItem, ExperienceItem, PricingPlan, Project, Skill, Visitor } from "@/types";
+import type { EducationItem, ExperienceItem, PricingPlan, Project, Skill } from "@/types";
 
 async function count<T>(path: string): Promise<T[]> {
   try {
@@ -15,14 +15,13 @@ async function count<T>(path: string): Promise<T[]> {
 }
 
 export default async function DashboardHome() {
-  const [projects, skills, education, experiences, pricing, unread, visitors] = await Promise.all([
+  const [projects, skills, education, experiences, pricing, unread] = await Promise.all([
     count<Project>("/admin/projects"),
     count<Skill>("/skills"),
     count<EducationItem>("/education"),
     count<ExperienceItem>("/experiences"),
     count<PricingPlan>("/pricing"),
     serverApi<{ count: number }>("/messages/unread-count").catch(() => ({ count: 0 })),
-    count<Visitor>("/visitors"),
   ]);
   const stats = await serverApi<Record<"visits" | "cv_downloads", { total: number; last_30_days: number }>>(
     "/stats",
@@ -38,7 +37,6 @@ export default async function DashboardHome() {
     { href: "/admin/experiences", label: "Expériences", value: experiences.length, icon: Briefcase },
     { href: "/admin/pricing", label: "Formules de tarifs", value: pricing.length, icon: Tag },
     { href: "/admin/messages", label: "Messages non lus", value: unread.count, icon: Mail },
-    { href: "/admin/visitors", label: "Fiches visiteurs", value: visitors.length, icon: Users },
   ];
 
   return (
