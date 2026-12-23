@@ -226,3 +226,43 @@ def test_visitor_flow(client):
     rows = client.get("/api/visitors").json()
     assert len(rows) == 1 and rows[0]["name"] == "Sara"
     assert client.delete(f"/api/visitors/{rows[0]['id']}").status_code == 204
+
+
+def test_stats(client):
+    from app.api.routes import stats
+
+    stats.hit_limiter._hits.clear()
+    for kind in ("visit", "visit", "cv_download"):
+        assert client.post(f"/api/stats/{kind}").status_code == 204
+    assert client.post("/api/stats/autre").status_code == 422
+    assert client.get("/api/stats").status_code == 401
+    client.post("/api/auth/login", json={"email": "admin@example.com", "password": "TestPassword123!"})
+    client.post("/api/stats/visit")  # admin : non compté
+    data = client.get("/api/stats").json()
+    assert data["visits"] == {"total": 2, "last_30_days": 2}
+    assert data["cv_downloads"]["total"] == 1
+
+
+def test_email_notification(client, monkeypatch):
+    from app.api.routes import visitors
+    from app.core.config import settings
+    from app.services import email_service
+
+    sent = []
+
+    class FakeSMTP:
+        def __init__(self, *args, **kwargs): pass
+        def __enter__(self): return self
+        def __exit__(self, *args): pass
+        def starttls(self, **kwargs): pass
+        def login(self, *args): pass
+        def send_message(self, msg): sent.append(msg)
+
+    monkeypatch.setattr(email_service.smtplib, "SMTP", FakeSMTP)
+    monkeypatch.setattr(settings, "smtp_host", "smtp.test")
+    monkeypatch.setattr(settings, "notify_email", "eya@example.com")
+    visitors.send_limiter._hits.clear()
+    message_routes.send_limiter._hits.clear()
+    client.post("/api/visitors", json={"name": "Sara", "email": "sara@example.com", "profile": "client"})
+    client.post("/api/messages", json={"name": "Ali", "email": "ali@example.com", "subject": "a\nb", "message": "M"})
+    assert [m["Reply-To"] for m in sent] == ["sara@example.com", "ali@example.com"]

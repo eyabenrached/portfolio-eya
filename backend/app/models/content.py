@@ -1,4 +1,6 @@
-from sqlalchemy import JSON, Boolean, Integer, String, Text
+from datetime import date
+
+from sqlalchemy import JSON, Boolean, Date, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database.base import Base, TimestampMixin
@@ -71,3 +73,13 @@ class Visitor(Base, TimestampMixin):
     company: Mapped[str] = mapped_column(String(200), default="")
     profile: Mapped[str] = mapped_column(String(20))
     note: Mapped[str] = mapped_column(Text, default="")
+
+
+class DailyStat(Base):
+    """Compteur anonyme par jour : aucune adresse IP ni donnée personnelle."""
+
+    __tablename__ = "daily_stats"
+
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    kind: Mapped[str] = mapped_column(String(20), primary_key=True)
+    count: Mapped[int] = mapped_column(Integer, default=0)

@@ -28,6 +28,14 @@ class Settings(BaseSettings):
     admin_password: str = "ChangeMe123!"
     seed_demo_data: bool = True
 
+    # Notifications email (désactivées tant que smtp_host et notify_email sont vides)
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    smtp_from: str = ""
+    notify_email: str = ""
+
     @model_validator(mode="after")
     def _refuse_insecure_production(self) -> "Settings":
         """En production, refuse de démarrer avec les valeurs par défaut/faibles."""

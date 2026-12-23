@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Briefcase, FolderKanban, GraduationCap, Mail, Tag, Users, Wrench } from "lucide-react";
+import { Briefcase, Download, Eye, FolderKanban, GraduationCap, Mail, Tag, Users, Wrench } from "lucide-react";
 
 import Card from "@/components/ui/Card";
 import SectionTitle from "@/components/ui/SectionTitle";
@@ -24,9 +24,14 @@ export default async function DashboardHome() {
     serverApi<{ count: number }>("/messages/unread-count").catch(() => ({ count: 0 })),
     count<Visitor>("/visitors"),
   ]);
+  const stats = await serverApi<Record<"visits" | "cv_downloads", { total: number; last_30_days: number }>>(
+    "/stats",
+  ).catch(() => null);
   const published = projects.filter((p) => p.status === "published").length;
 
   const cards = [
+    { href: "/admin", label: "Visites", value: stats?.visits.total ?? "-", detail: stats ? `${stats.visits.last_30_days} sur 30 jours` : undefined, icon: Eye },
+    { href: "/admin", label: "Téléchargements du CV", value: stats?.cv_downloads.total ?? "-", detail: stats ? `${stats.cv_downloads.last_30_days} sur 30 jours` : undefined, icon: Download },
     { href: "/admin/projects", label: "Projets", value: projects.length, detail: `${published} publié(s)`, icon: FolderKanban },
     { href: "/admin/skills", label: "Compétences", value: skills.length, icon: Wrench },
     { href: "/admin/education", label: "Formations", value: education.length, icon: GraduationCap },
@@ -42,7 +47,7 @@ export default async function DashboardHome() {
 
       <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
         {cards.map(({ href, label, value, detail, icon: Icon }) => (
-          <Link key={href} href={href}>
+          <Link key={label} href={href}>
             <Card className="transition hover:border-cyan-400">
               <div className="flex items-center justify-between">
                 <div>
