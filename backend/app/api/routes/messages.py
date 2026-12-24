@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -7,6 +7,7 @@ from app.core.rate_limit import RateLimiter, client_ip
 from app.database.session import get_db
 from app.models import ContactMessage
 from app.schemas.content import MessageCreate, MessageOut, MessageReadUpdate
+from app.services.email_service import send_notification
 
 router = APIRouter(prefix="/messages", tags=["Messages de contact"])
 send_limiter = RateLimiter(max_calls=5, period_seconds=10 * 60)
@@ -14,7 +15,12 @@ admin = [Depends(get_current_admin)]
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
-def send_message(payload: MessageCreate, request: Request, db: Session = Depends(get_db)):
+def send_message(
+    payload: MessageCreate,
+    request: Request,
+    tasks: BackgroundTasks,
+    db: Session = Depends(get_db),
+):
     """Formulaire de contact public (limité à 5 messages / 10 min / IP)."""
     send_limiter.check(client_ip(request))
     if payload.website:  # robot : on répond OK sans rien enregistrer
@@ -28,6 +34,12 @@ def send_message(payload: MessageCreate, request: Request, db: Session = Depends
         )
     )
     db.commit()
+    tasks.add_task(
+        send_notification,
+        f"Portfolio : nouveau message - {payload.subject}",
+        f"De : {payload.name} <{payload.email}>\n\n{payload.message}",
+        str(payload.email),
+    )
     return {"detail": "Message envoyé"}
 
 

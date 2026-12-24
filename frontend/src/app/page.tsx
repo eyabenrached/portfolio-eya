@@ -9,6 +9,7 @@ import Projects from "@/components/sections/Projects";
 import Pricing from "@/components/sections/Pricing";
 import Contact from "@/components/sections/Contact";
 
+import VisitTracker from "@/components/VisitTracker";
 import Footer from "@/components/layout/Footer";
 
 import { getSiteConfig } from "@/lib/config";
@@ -23,6 +24,7 @@ export default async function Home() {
 
   return (
     <>
+      <VisitTracker />
       <Navbar />
 
       <main>

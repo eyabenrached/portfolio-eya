@@ -28,6 +28,11 @@ class Settings(BaseSettings):
     admin_password: str = "ChangeMe123!"
     seed_demo_data: bool = True
 
+    # Notifications email via l'API HTTPS de Brevo (désactivées si l'une des valeurs est vide)
+    brevo_api_key: str = ""
+    mail_from: str = ""  # expéditeur vérifié dans Brevo
+    notify_email: str = ""
+
     @model_validator(mode="after")
     def _refuse_insecure_production(self) -> "Settings":
         """En production, refuse de démarrer avec les valeurs par défaut/faibles."""

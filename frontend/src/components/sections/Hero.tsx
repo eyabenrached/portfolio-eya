@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/track";
 import { motion } from "framer-motion";
 import { TypeAnimation } from "react-type-animation";
 import { ArrowRight, Download } from "lucide-react";
@@ -182,6 +183,7 @@ export default function Hero() {
               <a
                 href="/cv.pdf"
                 download
+                onClick={() => track("cv_download")}
                 className="
                   flex
                   items-center
